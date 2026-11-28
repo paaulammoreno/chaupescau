@@ -6,22 +6,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&family=Silkscreen:wght@400;700&family=Pixelify+Sans:wght@400;700&family=Jersey+10&family=DotGothic16&family=Tiny5&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Jersey+10&family=VT323&display=swap" rel="stylesheet">
 <style>
-  /* ============================================================
-     FUENTE Y ESTILO DE NÚMERO
-     Cuando elijas, cambia estos dos valores y pon SHOW_PICKER = false
-     (abajo, en el <script>) para esconder el panel de prueba.
-     ============================================================ */
+  /* Los colores de la página cambian según el día (ver THEMES en el <script>).
+     Estos son solo los de arranque. */
   :root {
-    --font-title: "Pixelify Sans", monospace;   /* números, títulos, botones */
-    --font-text: "VT323", monospace;            /* textos largos de cada día */
-    --bg: #07060f;
-    --fg: #fff6e9;
-    --pink: #ff8fab;
-    --yellow: #ffd43b;
-    --mint: #8ce99a;
-    --sky: #74c0fc;
+    --font-title: "Jersey 10", "VT323", monospace;   /* números, títulos, botones */
+    --font-text: "VT323", monospace;                 /* textos largos de cada día */
+    --bg: #1c0d16;      /* fondo de la página */
+    --fg: #fff6e9;      /* texto */
+    --a1: #ff8fab;      /* color fuerte del tema */
+    --a2: #ffd6a5;      /* color claro del tema */
+    --a3: #4a1530;      /* color oscuro del tema */
+    color-scheme: dark;
   }
 
   * { box-sizing: border-box; }
@@ -32,21 +29,18 @@
     font-family: var(--font-title);
     min-height: 100vh;
     overflow-x: hidden;
-    image-rendering: pixelated;
+    transition: background-color .7s steps(6);
   }
 
   /* ---------- nieve pixelada ---------- */
   #snow { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
   .flake {
     position: absolute; top: -10px;
-    width: 4px; height: 4px; background: #fff;
-    opacity: .7;
+    width: 4px; height: 4px; background: var(--a2);
     animation: fall linear infinite;
   }
-  .flake.big { width: 6px; height: 6px; box-shadow: 6px 0 0 -1px transparent; }
-  @keyframes fall {
-    to { transform: translate(var(--drift, 20px), 110vh); }
-  }
+  .flake.big { width: 6px; height: 6px; }
+  @keyframes fall { to { transform: translate(var(--drift, 20px), 110vh); } }
 
   /* ---------- intro ---------- */
   #intro, #loading {
@@ -57,15 +51,15 @@
     text-align: center; padding: 20px; gap: 22px;
   }
   #intro h1 {
-    font-size: clamp(26px, 6vw, 52px);
-    margin: 0; line-height: 1.15; font-weight: 400;
-    color: var(--yellow);
-    text-shadow: 3px 3px 0 var(--pink), 6px 6px 0 #5f3dc4;
+    font-size: clamp(40px, 9vw, 76px);
+    margin: 0; line-height: 1; font-weight: 400;
+    color: var(--a2);
+    text-shadow: 3px 3px 0 var(--a1), 6px 6px 0 var(--a3);
   }
   #intro .year {
     display: inline-block; margin-top: 6px;
-    color: var(--mint);
-    text-shadow: 3px 3px 0 #1864ab, 6px 6px 0 #000;
+    color: var(--fg);
+    text-shadow: 3px 3px 0 var(--a1), 6px 6px 0 #000;
   }
   #intro p { font-family: var(--font-text); font-size: 24px; margin: 0; }
   #intro .tiny { font-size: 18px; opacity: .6; }
@@ -75,10 +69,7 @@
     animation: blink .8s steps(1) infinite;
   }
   @keyframes blink { 50% { opacity: 0; } }
-  #intro .sprites { display: flex; gap: 14px; }
-  #intro .sprites svg { position: static; width: 44px; height: 44px; animation: hop 1.2s steps(2) infinite; }
-  #intro .sprites svg:nth-child(2) { animation-delay: .3s; }
-  #intro .sprites svg:nth-child(3) { animation-delay: .6s; }
+  #introSprite { width: 72px; height: 72px; animation: hop 1.2s steps(2) infinite; }
   @keyframes hop { 50% { transform: translateY(-6px); } }
 
   /* ---------- loading ---------- */
@@ -88,82 +79,86 @@
     width: min(360px, 86vw); height: 36px;
     display: flex; gap: 3px; padding: 4px;
     border: 4px solid var(--fg);
-    box-shadow: 4px 4px 0 var(--pink);
+    box-shadow: 4px 4px 0 var(--a1);
   }
   .segment { flex: 1; background: transparent; }
   .loading-box.fill .segment { animation: fillSegment .2s forwards; }
-  @keyframes fillSegment { to { background: var(--yellow); } }
+  @keyframes fillSegment { to { background: var(--a1); } }
 
   /* ---------- calendario ---------- */
-  #main { position: relative; z-index: 1; display: none; padding: 28px 16px 120px; }
-  #main header { text-align: center; margin-bottom: 28px; }
+  #main { position: relative; z-index: 1; display: none; padding: 28px 16px 60px; }
+  #main header { text-align: center; margin-bottom: 30px; }
   #main header h2 {
     margin: 0; font-weight: 400;
-    font-size: clamp(22px, 5vw, 38px);
+    font-size: clamp(36px, 8vw, 60px); line-height: 1;
     color: var(--fg);
-    text-shadow: 3px 3px 0 var(--pink), 6px 6px 0 #5f3dc4;
+    text-shadow: 3px 3px 0 var(--a1), 6px 6px 0 var(--a3);
   }
-  #main header p { font-family: var(--font-text); font-size: 20px; opacity: .7; margin: 10px 0 0; }
+  #main header p { font-family: var(--font-text); font-size: 20px; opacity: .75; margin: 10px 0 0; }
 
   .calendar {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 18px;
+    gap: 20px;
     max-width: 680px;
     margin: 0 auto;
   }
-  @media (max-width: 720px) { .calendar { grid-template-columns: repeat(3, 1fr); gap: 14px; } }
+  @media (max-width: 720px) { .calendar { grid-template-columns: repeat(3, 1fr); gap: 16px; } }
   @media (max-width: 440px) { .calendar { grid-template-columns: repeat(2, 1fr); } }
 
-  .door { perspective: 700px; }
-  .day {
-    --box: #2b2d5c; --accent: #ff8fab; --deep: #000;
+  /* cada caja: .door (hueco) > .inside (lo de dentro) + .day (la tapa) */
+  .door {
+    --box: #2b2d5c; --pop: #ff8fab; --deep: #000;
     position: relative;
     aspect-ratio: 1;
+    perspective: 700px;
     cursor: pointer;
-    background:
-      radial-gradient(circle, rgba(255,255,255,.07) 1px, transparent 1.5px) 0 0 / 8px 8px,
-      var(--box);
-    border: 4px solid var(--fg);
-    /* esquinas "pixel" recortadas */
+    filter: drop-shadow(5px 5px 0 var(--pop));
+  }
+  .pixel-corners {
     clip-path: polygon(0 8px, 8px 8px, 8px 0, calc(100% - 8px) 0, calc(100% - 8px) 8px, 100% 8px,
                        100% calc(100% - 8px), calc(100% - 8px) calc(100% - 8px), calc(100% - 8px) 100%,
                        8px 100%, 8px calc(100% - 8px), 0 calc(100% - 8px));
+  }
+  .inside {
+    position: absolute; inset: 0;
+    background:
+      repeating-linear-gradient(45deg, rgba(255,255,255,.06) 0 4px, transparent 4px 8px),
+      color-mix(in srgb, var(--box) 55%, #000);
+    border: 4px solid var(--fg);
+    display: grid; place-items: center;
+  }
+  .inside .sprite { position: static; width: 62%; height: 62%; }
+  .inside .mini {
+    position: absolute; right: 10%; bottom: 6%;
+    font-family: var(--font-title); font-size: 22px; line-height: 1;
+    color: var(--pop);
+  }
+  .day {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(circle, rgba(255,255,255,.08) 1px, transparent 1.5px) 0 0 / 8px 8px,
+      var(--box);
+    border: 4px solid var(--fg);
     transform-origin: left center;
     transition: transform .6s cubic-bezier(.5,0,.3,1);
     backface-visibility: hidden;
     overflow: hidden;
   }
-  .door { filter: drop-shadow(5px 5px 0 var(--shadow, #ff8fab)); }
-  .day:hover .sprite { animation: hop .5s steps(2) infinite; }
-  .day.open { transform: rotateY(-115deg); }
+  .door:hover .day .sprite { animation: hop .5s steps(2) infinite; }
+  .door.opened .day { transform: rotateY(-72deg); }
+  .door.opened:hover .inside .sprite { animation: hop .5s steps(2) infinite; }
 
-  /* número grande, "doble" */
+  /* número grande y doble */
   .num {
-    position: absolute; top: 6%; left: 9%;
+    position: absolute; top: 4%; left: 9%;
     font-family: var(--font-title);
-    font-size: calc(clamp(38px, 9vw, 62px) * var(--num-scale, 1));
+    font-size: clamp(54px, 12vw, 86px);
     line-height: 1;
     color: var(--fg);
     letter-spacing: 1px;
     z-index: 2;
-  }
-  /* estilos de número (se cambian con la clase del <body>) */
-  body.num-doble .num {
-    text-shadow: 3px 3px 0 var(--accent), 6px 6px 0 var(--deep);
-  }
-  body.num-contorno .num {
-    color: transparent;
-    -webkit-text-stroke: 2px var(--fg);
-    text-shadow: 4px 4px 0 var(--accent);
-  }
-  body.num-3d .num {
-    color: var(--accent);
-    text-shadow: 1px 1px 0 var(--fg), 2px 2px 0 var(--fg), 3px 3px 0 var(--fg),
-                 4px 4px 0 var(--deep), 5px 5px 0 var(--deep), 6px 6px 0 var(--deep), 7px 7px 0 var(--deep);
-  }
-  body.num-glitch .num {
-    text-shadow: -3px 0 0 #ff3b8b, 3px 0 0 #3bc9ff;
+    text-shadow: 3px 3px 0 var(--pop), 6px 6px 0 var(--deep);
   }
 
   .sprite {
@@ -171,25 +166,25 @@
     width: 46%; height: 46%;
     z-index: 1;
   }
-  .day.locked .sprite { filter: grayscale(.9) brightness(.75); opacity: .65; }
-  .day.locked::after {
+  .door.locked .sprite { filter: grayscale(.9) brightness(.75); opacity: .6; }
+  .door.locked .day::after {
     content: ""; position: absolute; left: 10%; bottom: 10%;
     width: 14px; height: 14px; z-index: 2;
     background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 7' shape-rendering='crispEdges'%3E%3Cpath fill='%23fff6e9' d='M2 0h3v1H2zM1 1h1v2H1zM5 1h1v2H5zM0 3h7v4H0z'/%3E%3Cpath fill='%2307060f' d='M3 4h1v2H3z'/%3E%3C/svg%3E") center / contain no-repeat;
     opacity: .7;
   }
-  .day.today { border-color: var(--yellow); }
-  .day.today .num::after {
+  .door.today .day { border-color: var(--a2); }
+  .door.today .num::after {
     content: "hoy"; display: block;
-    font-family: var(--font-text); font-size: 16px;
-    text-shadow: none; color: var(--yellow); -webkit-text-stroke: 0;
-    margin-top: 6px; letter-spacing: 0;
+    font-family: var(--font-text); font-size: 18px;
+    text-shadow: none; color: var(--fg);
+    margin-top: 2px; letter-spacing: 0;
   }
 
   /* ---------- modal ---------- */
   #modal {
     position: fixed; inset: 0; z-index: 10;
-    background: rgba(7,6,15,.95);
+    background: color-mix(in srgb, var(--bg) 96%, transparent);
     display: none; padding: 40px 16px; overflow-y: auto;
   }
   #modalContent {
@@ -200,51 +195,37 @@
   }
   #modalContent .date {
     font-family: var(--font-title);
-    font-size: clamp(26px, 6vw, 40px);
+    font-size: clamp(40px, 9vw, 60px); line-height: 1;
     text-align: left; margin: 0 0 24px;
-    color: var(--yellow);
-    text-shadow: 3px 3px 0 var(--pink), 6px 6px 0 #5f3dc4;
-    display: flex; align-items: center; gap: 14px;
+    color: var(--a2);
+    text-shadow: 3px 3px 0 var(--a1), 6px 6px 0 var(--a3);
+    display: flex; align-items: center; gap: 16px;
   }
-  #modalContent .date svg { position: static; width: 48px; height: 48px; flex: none; }
+  #modalContent .date svg { position: static; width: 56px; height: 56px; flex: none; }
   #modalContent img, #modalContent video, #modalContent iframe {
     max-width: 100%; height: auto; display: block; margin: 20px 0;
   }
-  #modalContent a { color: var(--sky); }
+  #modalContent a { color: var(--a2); }
   .close {
-    display: block; margin: 50px auto 0; padding: 12px 20px;
-    border: 4px solid var(--fg); box-shadow: 4px 4px 0 var(--pink);
+    display: block; margin: 50px auto 0; padding: 8px 22px;
+    border: 4px solid var(--fg); box-shadow: 4px 4px 0 var(--a1);
     cursor: pointer; width: fit-content; text-align: center;
-    font-family: var(--font-title); font-size: 16px; background: var(--bg);
+    font-family: var(--font-title); font-size: 26px; background: var(--bg);
   }
   .close:active { transform: translate(4px,4px); box-shadow: none; }
 
-  /* ---------- panel para probar fuentes ---------- */
-  #picker {
-    position: fixed; left: 50%; bottom: 12px; transform: translateX(-50%);
-    z-index: 20; width: min(680px, calc(100vw - 24px));
-    background: #14122b; border: 3px solid var(--fg); box-shadow: 4px 4px 0 var(--pink);
-    padding: 10px 12px; font-family: "VT323", monospace; font-size: 18px;
+  @media (prefers-reduced-motion: reduce) {
+    .flake, .cursor, #introSprite, .sprite { animation: none !important; }
+    .day, body { transition: none; }
   }
-  #picker .row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 4px 0; }
-  #picker .label { width: 74px; opacity: .7; }
-  #picker button {
-    background: transparent; color: var(--fg); border: 2px solid rgba(255,255,255,.35);
-    padding: 4px 8px; cursor: pointer; font-size: 15px;
-  }
-  #picker button.on { border-color: var(--yellow); color: var(--yellow); }
-  #picker .hide { margin-left: auto; border: none; opacity: .6; }
-  #picker.mini { width: auto; left: auto; right: 12px; transform: none; padding: 4px 8px; }
-  #picker.mini .row:not(:first-child), #picker.mini button:not(.hide) { display: none; }
-  #picker.mini .label::after { content: " (pulsa + para cambiar)"; }
 </style>
 </head>
-<body class="num-doble">
+<body>
 
 <div id="snow"></div>
 
 <div id="intro">
-  <div class="sprites" id="introSprites"></div>
+  <svg id="introSprite"></svg>
   <h1>CALENDARIO DE<br>ADVIENTO <span class="year">2026</span></h1>
   <p>pulsa ENTER o toca la pantalla<span class="cursor"></span></p>
   <p class="tiny">v2.0 — ahora con dibujitos</p>
@@ -268,18 +249,6 @@
   <div class="close" onclick="closeModal()">&lt; volver</div>
 </div>
 
-<div id="picker">
-  <div class="row">
-    <span class="label">letra:</span>
-    <span id="fontButtons" style="display:contents"></span>
-    <button class="hide" id="pickerToggle">[–]</button>
-  </div>
-  <div class="row">
-    <span class="label">números:</span>
-    <span id="numButtons" style="display:contents"></span>
-  </div>
-</div>
-
 <script>
 /* =============================================================
    CONTENIDO DE CADA DÍA
@@ -294,9 +263,39 @@ const dataHTML = {
   // 2: `<p>...</p><img src="fotos/loquesea.jpg" alt="">`,
 };
 
-/* true = se ve el panel para probar letras. Cuando elijas, ponlo en false. */
-const SHOW_PICKER = true;
 const YEAR = 2026;
+
+/* =============================================================
+   TEMA DE COLOR DE CADA DÍA
+   [fondo de la página, color de la caja, color fuerte, color claro, color oscuro]
+   Al pulsar una caja, toda la página se pinta con su tema.
+   ============================================================= */
+const THEMES = {
+  1:  ['#1c0d16', '#7a2944', '#ff8fab', '#ffd6a5', '#4a1530'], // carta
+  2:  ['#07160f', '#1f5a3a', '#ffd43b', '#8ce99a', '#0b3d24'], // árbol
+  3:  ['#0b1526', '#2a4f80', '#a5d8ff', '#ffffff', '#1c3a66'], // muñeco de nieve
+  4:  ['#0c1a24', '#1d4f5a', '#ffd43b', '#74c0fc', '#c92a2a'], // regalo
+  5:  ['#1d0a0e', '#8a1c2b', '#ff8787', '#ffffff', '#4d0f18'], // bastón
+  6:  ['#1a1405', '#6b4e12', '#ffd43b', '#ffe8cc', '#8a3a00'], // campana
+  7:  ['#170a0a', '#5c1a1a', '#ff6b6b', '#fff5f5', '#2b7a3d'], // calcetín
+  8:  ['#06121c', '#134b6b', '#74c0fc', '#e7f5ff', '#3b5bdb'], // copo
+  9:  ['#120c22', '#4b2e83', '#b197fc', '#fff6e9', '#2b1a52'], // manopla
+  10: ['#1f0814', '#9c2b5c', '#ff8fab', '#ffc9de', '#5c1236'], // corazón
+  11: ['#05061a', '#232a6b', '#ffd43b', '#dbe4ff', '#141a4d'], // luna
+  12: ['#1a0f07', '#7a4a22', '#ff8787', '#ffd8a8', '#3d200b'], // jengibre
+  13: ['#120a05', '#5a3215', '#ff922b', '#ffe066', '#2f9e44'], // vela
+  14: ['#170707', '#a61e1e', '#ffd43b', '#ffffff', '#5c0f0f'], // seta
+  15: ['#1a0e05', '#b35c1e', '#ff8fab', '#ffd8a8', '#5c2b05'], // gatito
+  16: ['#140b07', '#5c3a2a', '#ff8787', '#ffe8cc', '#2b1a12'], // chocolate
+  17: ['#0f0a14', '#3b2a5c', '#ffd43b', '#ff8787', '#1d1230'], // casita
+  18: ['#0e0a1f', '#5f3dc4', '#ffd43b', '#e5dbff', '#2b1a6b'], // bola
+  19: ['#08140b', '#2b6b3a', '#ff6b6b', '#d3f9d8', '#0f3d1a'], // acebo
+  20: ['#050d1f', '#1c3d8c', '#ffa94d', '#ffffff', '#0f1f4d'], // pingüino
+  21: ['#140c06', '#6b3f1f', '#ff6b6b', '#ffd8a8', '#3d200b'], // reno
+  22: ['#1a0606', '#c92a2a', '#ffd43b', '#ffffff', '#6b0f0f'], // gorro
+  23: ['#0d0716', '#6b2a8c', '#ffd43b', '#ff8fab', '#3a1052'], // chispitas
+  24: ['#0a0a14', '#1f2a5c', '#ffd43b', '#fff3bf', '#5c4205'], // estrella
+};
 
 /* =============================================================
    DIBUJITOS PIXEL (uno por día)
@@ -372,59 +371,71 @@ function spriteSVG(rows) {
   return `<svg class="sprite" viewBox="0 0 ${size} ${size}" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">${rects}</svg>`;
 }
 
-/* colores de las cajas: [fondo, sombra del número, sombra de la caja] */
-const BOXES = [
-  ['#2b2d5c', '#ff8fab', '#ff8fab'],
-  ['#5a2a5e', '#ffd43b', '#74c0fc'],
-  ['#1d4f5a', '#ff922b', '#ffd43b'],
-  ['#6b2633', '#74c0fc', '#8ce99a'],
-  ['#3d2a6e', '#8ce99a', '#ff922b'],
-  ['#174a36', '#ff8fab', '#b197fc'],
-];
-
 /* ============================================================= */
 const params = new URLSearchParams(location.search);
 const PREVIEW = params.has('preview');   // ?preview abre todas las cajas para probar
 
+function store(k, v) {
+  try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {}
+  return null;
+}
+/* cajas que ya se han abierto en este navegador */
+let opened = [];
+try { opened = JSON.parse(store('abiertas2026') || '[]'); } catch (e) { opened = []; }
+function markOpened(day) {
+  if (!opened.includes(day)) { opened.push(day); store('abiertas2026', JSON.stringify(opened)); }
+}
+
+const now = new Date();
+const inDecember = now.getFullYear() === YEAR && now.getMonth() === 11;
 function isUnlocked(day) {
   if (PREVIEW) return true;
-  const now = new Date();
   if (now.getFullYear() > YEAR) return true;
-  if (now.getFullYear() < YEAR || now.getMonth() !== 11) return false;
-  return now.getDate() >= day;
+  return inDecember && now.getDate() >= day;
 }
-function isToday(day) {
-  const now = new Date();
-  return now.getFullYear() === YEAR && now.getMonth() === 11 && now.getDate() === day;
+function isToday(day) { return inDecember && now.getDate() === day; }
+
+/* tema de arranque: el de hoy (o el 1 antes de diciembre, el 24 después) */
+const startDay = inDecember ? Math.min(now.getDate(), 24) : (now.getFullYear() > YEAR ? 24 : 1);
+
+function setTheme(day) {
+  const [bg, , a1, a2, a3] = THEMES[day];
+  const r = document.documentElement.style;
+  r.setProperty('--bg', bg);
+  r.setProperty('--a1', a1);
+  r.setProperty('--a2', a2);
+  r.setProperty('--a3', a3);
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.content = bg;
 }
 
 const cal = document.getElementById('calendar');
-let activeDay = null;
 
 for (let i = 1; i <= 24; i++) {
-  const [box, accent, shadow] = BOXES[(i * 5) % BOXES.length];
+  const [, box, pop, , deep] = THEMES[i];
   const door = document.createElement('div');
   door.className = 'door';
-  door.style.setProperty('--shadow', shadow);
-
-  const btn = document.createElement('div');
-  btn.className = 'day';
-  btn.style.setProperty('--box', box);
-  btn.style.setProperty('--accent', accent);
-  btn.innerHTML = `<span class="num">${i}</span>` + spriteSVG(SPRITES[i]);
-  if (isToday(i)) btn.classList.add('today');
+  door.style.setProperty('--box', box);
+  door.style.setProperty('--pop', pop);
+  door.style.setProperty('--deep', deep);
+  door.innerHTML =
+    `<div class="inside pixel-corners">${spriteSVG(SPRITES[i])}<span class="mini">${i}</span></div>` +
+    `<div class="day pixel-corners"><span class="num">${i}</span>${spriteSVG(SPRITES[i])}</div>`;
+  if (isToday(i)) door.classList.add('today');
 
   if (!isUnlocked(i)) {
-    btn.classList.add('locked');
-    btn.addEventListener('click', () => openModalMessage('No seas tan impaciente chochoo'));
+    door.classList.add('locked');
+    door.addEventListener('click', () => openModalMessage('No seas tan impaciente chochoo'));
   } else {
-    btn.addEventListener('click', () => {
-      btn.classList.add('open');
-      activeDay = btn;
-      setTimeout(() => openModalContent(i), 500);
+    if (opened.includes(i)) door.classList.add('opened');
+    door.addEventListener('click', () => {
+      setTheme(i);
+      const wasOpen = door.classList.contains('opened');
+      door.classList.add('opened');
+      markOpened(i);
+      setTimeout(() => openModalContent(i), wasOpen ? 150 : 550);
     });
   }
-  door.appendChild(btn);
   cal.appendChild(door);
 }
 
@@ -441,12 +452,13 @@ function openModalMessage(msg) {
 }
 function closeModal() {
   document.getElementById('modal').style.display = 'none';
-  if (activeDay) activeDay.classList.remove('open');
-  activeDay = null;
+  // pausa vídeos y audios al cerrar
+  document.querySelectorAll('#modalContent video, #modalContent audio').forEach(m => m.pause());
 }
 
 /* ---------- intro + loading ---------- */
-document.getElementById('introSprites').innerHTML = [2, 10, 24].map(d => spriteSVG(SPRITES[d])).join('');
+setTheme(startDay);
+document.getElementById('introSprite').outerHTML = spriteSVG(SPRITES[startDay]).replace('class="sprite"', 'id="introSprite"');
 const lb = document.getElementById('loadingBox');
 for (let s = 0; s < 20; s++) {
   const seg = document.createElement('div');
@@ -483,63 +495,8 @@ for (let f = 0; f < 40; f++) {
   el.style.animationDuration = (8 + Math.random() * 10) + 's';
   el.style.animationDelay = (-Math.random() * 18) + 's';
   el.style.setProperty('--drift', (Math.random() * 60 - 30) + 'px');
-  el.style.opacity = .3 + Math.random() * .6;
+  el.style.opacity = .25 + Math.random() * .55;
   snow.appendChild(el);
-}
-
-/* ---------- panel de prueba de letras ---------- */
-/* [nombre, css, tamaño relativo de los números] */
-const FONTS = [
-  ['Pixelify Sans', '"Pixelify Sans"', 1],
-  ['Press Start 2P', '"Press Start 2P"', .62],
-  ['Silkscreen', '"Silkscreen"', .8],
-  ['VT323', '"VT323"', 1.35],
-  ['Jersey 10', '"Jersey 10"', 1.35],
-  ['Tiny5', '"Tiny5"', 1.05],
-  ['DotGothic16', '"DotGothic16"', .9],
-];
-const NUMS = [['doble', 'doble'], ['contorno', 'contorno'], ['3d', '3D'], ['glitch', 'glitch']];
-
-function store(k, v) { try { v === undefined ? (v = localStorage.getItem(k)) : localStorage.setItem(k, v); } catch (e) {} return v; }
-
-function setFont(i) {
-  document.documentElement.style.setProperty('--font-title', FONTS[i][1] + ', monospace');
-  document.documentElement.style.setProperty('--num-scale', FONTS[i][2]);
-  document.querySelectorAll('#fontButtons button').forEach((b, j) => b.classList.toggle('on', i === j));
-  store('font2026', String(i));
-}
-function setNum(key) {
-  NUMS.forEach(([k]) => document.body.classList.remove('num-' + k));
-  document.body.classList.add('num-' + key);
-  document.querySelectorAll('#numButtons button').forEach(b => b.classList.toggle('on', b.dataset.k === key));
-  store('num2026', key);
-}
-
-const picker = document.getElementById('picker');
-if (!SHOW_PICKER) {
-  picker.remove();
-} else {
-  FONTS.forEach(([name, css], i) => {
-    const b = document.createElement('button');
-    b.textContent = name;
-    b.style.fontFamily = css;
-    b.onclick = () => setFont(i);
-    document.getElementById('fontButtons').appendChild(b);
-  });
-  NUMS.forEach(([k, label]) => {
-    const b = document.createElement('button');
-    b.textContent = label; b.dataset.k = k;
-    b.onclick = () => setNum(k);
-    document.getElementById('numButtons').appendChild(b);
-  });
-  document.getElementById('pickerToggle').onclick = () => {
-    picker.classList.toggle('mini');
-    document.getElementById('pickerToggle').textContent = picker.classList.contains('mini') ? '[+]' : '[–]';
-  };
-  const savedFont = parseInt(store('font2026'), 10);
-  setFont(Number.isInteger(savedFont) && FONTS[savedFont] ? savedFont : 0);
-  const savedNum = store('num2026');
-  setNum(NUMS.some(([k]) => k === savedNum) ? savedNum : 'doble');
 }
 </script>
 </body>
